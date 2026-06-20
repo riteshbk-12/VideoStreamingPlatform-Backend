@@ -7,6 +7,13 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <Compile Remove="assets\**" />
+    <Content Remove="assets\**" />
+    <EmbeddedResource Remove="assets\**" />
+    <None Remove="assets\**" />
+  </ItemGroup>
+
+  <ItemGroup>
     <PackageReference Include="AutoMapper.Extensions.Microsoft.DependencyInjection" Version="11.0.0" />
     <PackageReference Include="Microsoft.EntityFrameworkCore.SqlServer" Version="8.0.0" />
     <PackageReference Include="Microsoft.EntityFrameworkCore.Tools" Version="8.0.0">
@@ -24,10 +31,7 @@
   </ItemGroup>
 
   <ItemGroup>
-    <Folder Include="assets\Images\" />
-    <Folder Include="assets\PreviewVTT\" />
-    <Folder Include="assets\Sprites\" />
-    <Folder Include="assets\Videos\" />
+    <Folder Include="Videos\" />
   </ItemGroup>
 
 </Project>

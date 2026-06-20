@@ -13,10 +13,17 @@ namespace video.Application.Services
 {
     public class MediaProcessingService : IMediaProcessingService
     {
-        public async Task<SpriteResultDTO> GenerateSpriteAsync(string videoPath, double? duration)
+        private readonly IMediaStorageService _mediaStorageService;
+        public MediaProcessingService(IMediaStorageService mediaStorageServer)
         {
+            _mediaStorageService = mediaStorageServer;
+        }
+        public async Task<SpriteResultDTO> GenerateSpriteAsync(string videoPath, string videoDirectory, double? duration)
+        {
+            var spriteDirectory = Path.Combine(videoDirectory, "Sprite");
+            if (!Directory.Exists(spriteDirectory)) Directory.CreateDirectory(spriteDirectory);
             string spriteFileName = $"{Guid.NewGuid()}.jpg";
-            string OutputPath = Path.Combine("assets", "Sprites", spriteFileName );
+            string OutputPath = Path.Combine(spriteDirectory, spriteFileName );
             string command = $"-i \"{videoPath}\" -vf \"fps=1/15,scale=160:90,tile=10x10\" \"{OutputPath}\"";
             await ExecuteFFMPEGCommand(command);
             return new SpriteResultDTO()
@@ -26,18 +33,15 @@ namespace video.Application.Services
             };
         }
 
-        public async Task<string> GenerateVttAsync(string videoPath, double duration, string spriteFileName)
+        public async Task<string> GenerateVttAsync(string videoPath, string videoDirectory, double duration, string spriteFileName)
         {
             int interval = 15;
-            int thumb_height = 160;
-            int thumbWidth = 90;
+            int thumb_height = 90;
+            int thumbWidth = 160;
             int column = 10;
-            string folderPath = Path.Combine("assets", "PreviewVTT");
-
             // Create only the folder
-            Directory.CreateDirectory(folderPath);
 
-            string OutputPath = Path.Combine(folderPath, $"{Guid.NewGuid()}.vtt");
+            string OutputPath = Path.Combine(videoDirectory, $"{Guid.NewGuid()}.vtt");
             int totalThumbs = (int)Math.Ceiling(duration / interval);
             StringBuilder vtt = new StringBuilder();
             vtt.AppendLine("WEB_VTT");
@@ -57,7 +61,7 @@ namespace video.Application.Services
                 vtt.AppendLine();
 
             }
-            await File.WriteAllTextAsync(OutputPath, vtt.ToString());
+            await _mediaStorageService.StoreVTTFile(OutputPath, vtt.ToString());
             return OutputPath;
 
         }

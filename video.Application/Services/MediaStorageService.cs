@@ -40,5 +40,10 @@ namespace video.Application.Services
                 await output.FlushAsync();
             }
         }
+
+        public async Task StoreVTTFile(string FilePath, string VttFileContent)
+        {
+            await File.WriteAllTextAsync(FilePath, VttFileContent);
+        }
     }
 }

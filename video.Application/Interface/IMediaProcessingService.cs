@@ -10,7 +10,7 @@ namespace video.Application.Interface
     public interface IMediaProcessingService
     {
         Task<TimeSpan> GetVideoDuration(string path);
-        Task<SpriteResultDTO> GenerateSpriteAsync(string videoPath,double? duration);
-        Task<string> GenerateVttAsync(string videoPath, double duration, string spriteFileName);
+        Task<SpriteResultDTO> GenerateSpriteAsync(string videoPath, string videoDirectory, double? duration);
+        Task<string> GenerateVttAsync(string videoPath, string videoDirectory, double duration, string spriteFileName);
     }
 }

@@ -92,16 +92,23 @@ namespace video.Application.Services
 
         public async Task uploadVideo(Stream uploadvideo, string UploadVideoFileName, long totalBytes, Stream thumbnail, string ThumbnailFileName, string title, string description)
         {
+            var safeTitle = String.Join("_", title.Split(Path.GetInvalidFileNameChars()));
+            var videoDirectory = Path.Combine("Videos",$"{Guid.NewGuid()}_{safeTitle}");
+
+            if (!Directory.Exists(videoDirectory))
+            {
+                Directory.CreateDirectory(videoDirectory);
+            }
             var duration = TimeSpan.Zero;
-            var imagepath = Path.Combine("assets","Images", $"{Guid.NewGuid()}_{ThumbnailFileName}");
+            var imagepath = Path.Combine(videoDirectory, $"{Guid.NewGuid()}_{ThumbnailFileName}");
 
             await _storage.StoreThumbnailFile(imagepath,thumbnail);
 
-            var path = Path.Combine("assets", "Videos", $"{Guid.NewGuid()}_{UploadVideoFileName}");
+            var path = Path.Combine(videoDirectory, $"{Guid.NewGuid()}_{UploadVideoFileName}");
             await _storage.StoreVideoFile(uploadvideo, path, totalBytes);
             duration=await _mediaProcessing.GetVideoDuration(path);
-            var SpriteDTO=await _mediaProcessing.GenerateSpriteAsync(path, duration.TotalSeconds);
-            var PreviewVTTPath=await _mediaProcessing.GenerateVttAsync(path, duration.TotalSeconds, SpriteDTO.SpriteFileName);
+            var SpriteDTO=await _mediaProcessing.GenerateSpriteAsync(path, videoDirectory, duration.TotalSeconds);
+            var PreviewVTTPath=await _mediaProcessing.GenerateVttAsync(path, videoDirectory, duration.TotalSeconds, SpriteDTO.SpriteFileName);
 
             
             

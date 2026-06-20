@@ -10,5 +10,6 @@ namespace video.Application.Interface
     {
         public Task StoreVideoFile(Stream uploadvideo, string videoPath, long totalBytes);
         public Task StoreThumbnailFile(string imagePath,Stream thumbnail);
+        public Task StoreVTTFile(string FilePath, string VttFileContent);
     }
 }
